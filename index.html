@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<title>참외는 참외다</title>
+<meta name="claude:search" content="A bilingual Korean and English campaign website arguing that chamoe, the golden striped Korean fruit, should be called chamoe. Visitors spin a 3D fruit, peel wrong name stickers off it, scroll to cut it open, compare it with watermelon, melon and cucumber, follow its history along a growing vine, play a short game of catching only chamoe, and drop a pile of fruit at the end. Bold yellow, watermelon red and leaf green.">
+<meta name="description" content="참외는 수박도, 노란 멜론도 아닙니다. 참외는 참외입니다. Chamoe is chamoe.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://chamoe.net/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffc914">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chamoe.net/">
+<meta property="og:title" content="참외는 참외다 | Chamoe is chamoe.">
+<meta property="og:description" content="수박도, 노란 멜론도 아닙니다. 한국의 여름 과일, 참외입니다.">
+<meta property="og:image" content="https://chamoe.net/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--gold:#ffc914;--ink:#0d3b26;--red:#f2405a;--flesh:#fffdf4;--leaf:#0f5a37;--celadon:#c5e0d0;
+  --fat:"Bagel Fat One","Gothic A1",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--gold);color:var(--ink);font:500 17px/1.7 "Gothic A1","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--fat);font-weight:400;line-height:1.12;text-wrap:balance}
+h2{font-size:clamp(36px,5.6vw,76px)}
+html[data-l=ko] .e,html[data-l=en] .k{display:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:8px}
+.pill{font-weight:800;background:var(--ink);color:#fff;border-radius:99px;padding:14px 28px;min-height:52px;transition:transform .15s}
+.pill:hover{transform:translateY(-2px)}.pill:active{transform:scale(.95)}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+
+/* language switch */
+.lang{position:absolute;z-index:20;top:16px;right:16px;display:flex;background:#fff;color:var(--ink);border-radius:99px;padding:4px;box-shadow:0 2px 0 rgba(13,59,38,.25)}
+.lang button{min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;font-size:15px}
+.lang [aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* 3D stage: canvas is pinned between the scene backgrounds and the scene text */
+.stage{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;z-index:2;pointer-events:none}
+.pin canvas{display:block;width:100%;height:100%}
+.slot{position:absolute;pointer-events:none}
+
+/* scene 1 */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;background:var(--gold);overflow:clip;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.hero:active{cursor:grabbing}
+.hero h1{position:absolute;inset:0;font-size:min(25.5vw,43vh);line-height:.9;z-index:1}
+.hero h1 span{position:absolute;white-space:nowrap}
+.hero h1 span:first-child{left:3vw;top:5vh}
+.hero h1 span:last-child{right:3vw;bottom:6vh}
+.hero .slot{left:50%;top:50%;width:min(42vw,68vh);height:10px;transform:translate(-50%,-50%)}
+.say{position:absolute;z-index:3;left:3.6vw;bottom:7vh;width:min(23vw,330px)}
+.say b{display:block;font:400 clamp(24px,2.3vw,34px)/1.1 var(--fat);margin-bottom:10px}
+.hint{position:absolute;z-index:3;right:3.6vw;top:92px;width:min(20vw,220px);text-align:right;font-weight:700;font-size:16px;line-height:1.5}
+
+/* scene 2 */
+.names{height:210vh;background:var(--red);color:#fff}
+.names>div,.cut>div{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;z-index:3;overflow:clip}
+.names h2{position:absolute;top:9vh;left:0;right:0;padding-inline:24px;text-align:center}
+.names .slot{left:50%;top:47.5%;width:min(76vw,86vh,960px);aspect-ratio:1.8;transform:translate(-50%,-50%)}
+.stk{position:absolute;pointer-events:auto;touch-action:none;display:grid;place-content:center;text-align:center;border-radius:50%;width:22%;aspect-ratio:1.36;min-width:104px;font:400 clamp(16px,1.9vw,25px)/1 var(--fat);translate:-50% -50%;cursor:grab;color:#fff;background:var(--b);box-shadow:inset 0 0 0 4px var(--b),inset 0 0 0 6px rgba(255,255,255,.85),0 3px 6px rgba(90,50,0,.35);user-select:none;-webkit-user-select:none;will-change:transform}
+.stk:focus-visible{border-radius:50%}
+.stk.gone{visibility:hidden}
+.stk.lift{box-shadow:inset 0 0 0 4px var(--b),inset 0 0 0 6px rgba(255,255,255,.85),0 26px 30px rgba(60,0,10,.35);z-index:4}
+.true{position:absolute;left:50%;top:50%;translate:-50% -50%;width:37%;min-width:170px;aspect-ratio:1.3;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-content:center;text-align:center;font:400 clamp(44px,6.4vw,88px)/1 var(--fat);box-shadow:inset 0 0 0 7px #fff,inset 0 0 0 11px var(--leaf),0 5px 10px rgba(90,50,0,.4);transform:scale(0) rotate(-40deg);visibility:hidden}
+.true small{font-size:.32em;margin-top:.25em}
+.true.on{visibility:visible;transform:rotate(-6deg);transition:transform .55s cubic-bezier(.3,1.9,.5,1)}
+.why{position:absolute;left:50%;bottom:6vh;translate:-50% 0;width:min(640px,100% - 40px);min-height:7.4em;text-align:center;font-size:18px;line-height:1.65}
+.why b{font:400 22px/1.3 var(--fat);display:block;margin-bottom:4px}
+.why .pill{background:#fff;color:var(--ink);margin-top:12px}
+
+/* scene 3 */
+.cut{height:240vh;background:var(--leaf);color:#fff}
+.cut .slot{left:69%;top:50%;height:min(68vh,45vw);width:10px;transform:translate(-50%,-50%)}
+.cut .txt{position:absolute;left:max(20px,(100% - 1240px)/2);top:50%;translate:0 -50%;width:min(37%,440px)}
+.cut li{margin-top:30px}
+.cut h3{font-size:28px;color:var(--gold);margin-bottom:4px}
+.cut svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cut svg path{fill:none;stroke:#fff;stroke-width:2}.cut svg circle{fill:#fff;stroke:var(--leaf);stroke-width:3}
+
+/* kin */
+.kin{background:var(--flesh);padding-top:clamp(80px,11vw,150px)}
+.kin .wrap p{max-width:38em;margin-top:18px}
+.rows{display:flex;margin-top:clamp(36px,5vw,64px);height:min(78vh,680px)}
+.rows button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;flex:1 1 0;position:relative;overflow:hidden;text-align:left;padding:28px;background:var(--b);color:var(--c);transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
+.rows button:focus-visible{outline-offset:-8px}
+.rows button[aria-expanded=true]{flex-grow:2.5}
+.rows canvas{position:absolute;width:min(35vw,500px);left:50%;bottom:-9%;translate:-50% 0;transform:rotate(0) scale(.82);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.rows [aria-expanded=true] canvas{transform:rotate(70deg) scale(1)}
+.rows strong{position:relative;display:block;font:400 clamp(25px,2.7vw,40px)/1.12 var(--fat);white-space:nowrap}
+.rows span.d{position:relative;display:block;width:min(29vw,360px);margin-top:12px;font-size:16px;line-height:1.6;opacity:0;transition:opacity .25s}
+.rows [aria-expanded=true] span.d{opacity:1;transition-delay:.25s}
+.rows em{font-weight:700}
+
+/* names we already say */
+.same{background:var(--ink);color:#fff;padding-block:clamp(90px,12vw,170px);overflow:clip}
+.same p{font-size:19px;max-width:34em}
+.same ul{margin-top:clamp(30px,5vw,60px)}
+.same li{font:400 min(9.6vw,140px)/1.16 var(--fat);white-space:nowrap;will-change:transform}
+html[data-l=en] .same li{font-size:min(7.6vw,118px)}
+.same li:last-child{color:var(--gold)}
+/* name */
+.name{background:var(--gold);padding-block:clamp(80px,11vw,150px)}
+.name .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,80px)}
+.name .big{font:400 min(40vw,520px)/.95 var(--fat);display:block;transform-origin:50% 90%}
+.name .two p{font-size:clamp(17px,1.8vw,22px);line-height:1.55;max-width:22em}
+.name .two b{font:400 clamp(26px,3.4vw,46px)/1.15 var(--fat);display:block;margin:32px 0 8px}
+.voice{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;margin-top:clamp(40px,6vw,72px)}
+.voice p{max-width:32em}.voice b{font:400 24px var(--fat)}
+.talk .big{animation:talk .42s 2 ease-in-out}.talk div+div .big{animation-delay:.2s}
+@keyframes talk{40%{transform:scale(1.05,.86)}70%{transform:scale(.96,1.06)}}
+
+/* vine */
+.vine{background:var(--celadon);padding-block:clamp(80px,11vw,150px)}
+.vine .lead{max-width:38em;margin-top:18px}
+.vine ol{position:relative;margin-top:60px}
+.vine ol>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.vine ol li{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:15%;align-items:center;min-height:330px}
+.vine ol li:nth-child(odd) .pic{order:2}
+.vine ol li:nth-child(even) .tx{order:2}
+.vine ol li:nth-child(odd) .tx{text-align:right}
+.vine ol li .tx p{max-width:25em}.vine ol li:nth-child(odd) .tx p{margin-left:auto}
+.vine h3{font-size:clamp(30px,3.8vw,50px);margin-bottom:6px}
+.pic{display:flex;justify-content:center;transform:scale(.5);opacity:0;transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.pic.in{transform:none;opacity:1}
+.pic canvas{width:min(100%,400px)}.pic.pair canvas{width:56%}.pic.pair canvas+canvas{margin-left:-12%;margin-top:18%}
+.sj{margin-top:90px}
+.sj ul{display:grid;grid-template-columns:repeat(10,1fr);margin:26px -8px 22px}
+.sj canvas{width:100%;display:block}.sj li:nth-child(n+9){opacity:.2;filter:grayscale(1)}
+.sj p{max-width:38em}
+
+/* eat */
+.eat{background:var(--flesh);padding-block:clamp(80px,11vw,150px)}
+.eat ol{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:40px}
+.eat canvas{width:100%;display:block;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.eat li:hover canvas{transform:rotate(-7deg) scale(1.05)}
+.eat h3{font-size:28px;margin:8px 0 6px}
+
+/* game */
+.play{position:relative;height:100vh;height:100svh;min-height:600px;max-height:960px;background:var(--red);color:#fff;overflow:clip}
+.play canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;outline-offset:-8px}
+.play.on canvas{touch-action:none;cursor:none}
+.play .hud{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between;padding:32px max(20px,(100% - 1240px)/2);font:400 clamp(40px,6vw,84px)/1 var(--fat);opacity:0}
+.play.on .hud{opacity:1}
+.play .hud span{font-variant-numeric:tabular-nums}
+.play .box{position:absolute;left:0;right:0;top:17%;padding:0 20px;text-align:center}
+.play.on .box{visibility:hidden}
+.play .box p{font-size:18px;margin:16px auto 26px;max-width:30em}
+.play .pill{background:#fff;color:var(--ink)}
+/* end */
+.end{position:relative;background:var(--gold);min-height:100vh;min-height:100svh;overflow:clip;text-align:center;padding:14vh 20px 380px}
+.end canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.end>:not(canvas){position:relative;z-index:1}
+.end h2{font-size:min(14.5vw,190px);line-height:1}
+.end p{font:400 clamp(22px,3vw,38px)/1.3 var(--fat);margin:18px 0 30px}
+.end .pill{margin:5px}.end .alt{background:#fff;color:var(--ink)}
+footer{background:var(--ink);color:#fff;padding:10px 0;font-size:14px}
+footer summary{width:max-content;padding:11px 0;cursor:pointer;opacity:.75}footer summary:hover,footer [open] summary{opacity:1}
+footer a{color:var(--gold)}footer ul{margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 22px}footer a{display:inline-block;padding:6px 0}
+
+@media(max-width:800px){
+  body{font-size:16px}
+  .hero h1{font-size:min(30.5vw,24vh)}
+  .hero h1 span:first-child{left:50%;translate:-50%;top:84px}
+  .hero h1 span:last-child{right:50%;translate:50%;bottom:158px}
+  .hero .slot{top:calc(50% - 38px);width:min(88vw,52vh)}
+  .say{left:20px;right:20px;width:auto;bottom:22px;text-align:center;font-size:15px;line-height:1.5}.say b{margin-bottom:4px}
+  .hint{top:24px;left:20px;right:auto;text-align:left;width:44vw;font-size:14px;line-height:1.4}
+  .names h2{top:92px}.names .slot{width:92vw;top:48%}
+  .stk{width:27%;min-width:92px}.why{font-size:16px;bottom:3vh}
+  .cut .slot{left:50%;top:29%;height:min(43vh,84vw)}
+  .cut .txt{left:20px;right:20px;width:auto;top:auto;bottom:3vh;translate:none}
+  .cut h2{font-size:32px}.cut li{margin-top:10px;font-size:15px;line-height:1.5}.cut h3{font-size:20px;margin:0}.cut svg{display:none}
+  .rows{flex-direction:column;height:760px}
+  .rows button{padding:20px}
+  .rows canvas{width:250px;left:auto;right:-60px;bottom:auto;top:50%;translate:0 -50%}
+  .rows span.d{width:56vw;font-size:15px}
+  .rows strong{font-size:27px}
+  .vine ol li{grid-template-columns:36% 1fr;gap:44px;min-height:250px}
+  .vine ol li .pic{order:0!important}.vine ol li .tx{order:2!important;text-align:left!important}.vine ol li .tx p{margin-left:0!important}
+  .pic.pair{flex-direction:column}.pic.pair canvas{width:100%}.pic.pair canvas+canvas{margin:-30% 0 0}
+  .sj ul{grid-template-columns:repeat(5,1fr)}
+  .eat ol{grid-template-columns:1fr 1fr;gap:28px 16px}.eat h3{font-size:23px}
+  .play .box{top:20%}.play .hud{padding-top:24px}
+  .end{padding-bottom:300px}.end h2{font-size:min(29vw,24vh);width:min-content;margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="lang" role="group" aria-label="Language"><button id="ko" aria-pressed="true" lang="ko">한국어</button><button id="en" aria-pressed="false" lang="en">English</button></div>
+
+<main>
+<div class="stage" id="stage">
+  <div class="pin"><canvas id="gl" aria-hidden="true"></canvas></div>
+
+  <section class="hero" id="hero">
+    <h1 aria-label="참외는 참외다" lang="ko"><span>참외는</span><span>참외다</span></h1>
+    <div class="slot" id="s1"></div>
+    <p class="hint"><span class="k">참외를 잡고 돌려 보세요.<br>톡 치면 뛰어요.</span><span class="e" lang="en">Drag the fruit to spin it. Tap to make it hop.</span></p>
+    <p class="say"><b lang="en">Chamoe is chamoe.</b><span class="k">노란 껍질, 하얀 줄, 아삭한 속. 한국의 여름 과일에는 제 이름이 있습니다.</span><span class="e" lang="en">Golden skin, white stripes, a crisp bite. Korea’s summer fruit already has a name. Say cha-mweh.</span></p>
+  </section>
+
+  <section class="names" id="names"><div>
+    <h2 id="nh"><span class="k">남의 이름표는 떼어 주세요</span><span class="e" lang="en">Peel off the wrong names</span></h2>
+    <div class="slot" id="s2"><div class="true" id="true" aria-hidden="true"><span lang="ko">참외</span><small>Chamoe</small></div></div>
+    <div class="why" id="why" aria-live="polite"></div>
+  </div></section>
+
+  <section class="cut" id="cut"><div>
+    <div class="slot" id="s3"></div>
+    <svg id="lead" aria-hidden="true"></svg>
+    <div class="txt">
+      <h2><span class="k">갈라 보면 더 확실하다</span><span class="e" lang="en">Cut it and there is no doubt</span></h2>
+      <ul>
+        <li><h3><span class="k">껍질</span><span class="e" lang="en">Skin</span></h3><span class="k">얇고 노랗고, 하얀 골이 길게 파여 있습니다. 잘 씻으면 껍질째 먹을 수 있어요.</span><span class="e" lang="en">Thin and golden, with white grooves running end to end. Wash it well and you can eat it too.</span></li>
+        <li><h3><span class="k">과육</span><span class="e" lang="en">Flesh</span></h3><span class="k">빨갛지 않습니다. 하얗고 아삭하고, 약 90%가 물입니다.</span><span class="e" lang="en">Not red. White, crisp, and about 90% water.</span></li>
+        <li><h3><span class="k">씨와 속</span><span class="e" lang="en">Seeds and core</span></h3><span class="k">제일 달고, 엽산도 대부분 여기 있습니다. 파내지 말고 같이 드세요.</span><span class="e" lang="en">The sweetest part, and where most of the folate is. Don’t scoop it out.</span></li>
+      </ul>
+    </div>
+  </div></section>
+</div>
+
+<section class="kin">
+  <div class="wrap">
+    <h2><span class="k">수박은 수박이고, 참외는 참외다</span><span class="e" lang="en">Watermelon is watermelon. Chamoe is chamoe.</span></h2>
+    <p class="k">모두 박과 식물이지만 수박은 속(屬)부터 다릅니다. 굳이 따지면 참외는 수박보다 오이와 더 가깝습니다.</p>
+    <p class="e" lang="en">They all belong to the gourd family, but watermelon sits in a different genus. Chamoe is a closer relative of the cucumber.</p>
+  </div>
+  <div class="rows" id="rows"></div>
+</section>
+
+<section class="same" id="same">
+  <div class="wrap">
+    <p><span class="k">세계는 이미 한국 음식을 제 이름으로 부릅니다. 하나만 더 외우면 됩니다.</span><span class="e" lang="en">You already call these by their own names. Here’s one more.</span></p>
+    <ul></ul>
+  </div>
+</section>
+
+<section class="name">
+  <div class="wrap">
+    <div class="two" id="two">
+      <div><span class="big" lang="ko">참</span><p><b><span class="k">진짜, 참된</span><span class="e" lang="en">True</span></b><span class="k">참기름, 참나무, 참말의 그 ‘참’입니다.</span><span class="e" lang="en">The same cham Koreans put in front of sesame oil, oak trees and honest words.</span></p></div>
+      <div><span class="big" lang="ko">외</span><p><b><span class="k">오이, 박과의 열매</span><span class="e" lang="en">Gourd, melon</span></b><span class="k">오이의 준말이기도 한 ‘외’입니다. 그러니 참외는 이름부터 ‘진짜 외’입니다.</span><span class="e" lang="en">An old word for cucumbers and their kin. Put together, the name already says “the true melon”.</span></p></div>
+    </div>
+    <div class="voice"><button class="pill" id="hear"><span class="k">참외 발음 듣기</span><span class="e" lang="en">Hear chamoe</span></button>
+      <p><b>cha-mweh</b><br><span class="k">외국인 친구에게는 이렇게 알려 주세요. 두 박자면 끝납니다.</span><span class="e" lang="en">Two beats. “Cha” as in cha-cha, then “mweh”. That’s all of it.</span></p></div>
+  </div>
+</section>
+
+<section class="vine">
+  <div class="wrap">
+    <h2><span class="k">이 노란 참외는 한국이 키웠다</span><span class="e" lang="en">Korea raised this golden one</span></h2>
+    <p class="lead k">참외의 조상은 동아시아가 함께 먹던 열매입니다. 이웃 나라들이 다른 멜론으로 옮겨 가는 동안, 한국은 참외를 놓지 않고 더 달고 더 아삭하게 길러 냈습니다.</p>
+    <p class="lead e" lang="en">Its ancestors were eaten across East Asia. While others moved on to different melons, Korea kept growing chamoe and bred it sweeter and crisper.</p>
+    <ol id="vine"><svg aria-hidden="true"></svg></ol>
+    <div class="sj">
+      <h2><span class="k">열에 여덟은 성주에서</span><span class="e" lang="en">Eight in ten come from Seongju</span></h2>
+      <ul id="sj" aria-hidden="true"></ul>
+      <p class="k">한국 참외의 75~80%가 경상북도 성주군 한 곳에서 납니다. 가야산에서 내려오는 물과 낙동강 유역의 흙, 큰 일교차가 단맛을 만듭니다.</p>
+      <p class="e" lang="en">A single county in North Gyeongsang Province grows 75 to 80% of Korea’s chamoe, on Nakdong River soil and water from Mt. Gaya, with warm days and cool nights.</p>
+    </div>
+  </div>
+</section>
+
+<section class="eat">
+  <div class="wrap">
+    <h2><span class="k">처음 먹는 친구에게</span><span class="e" lang="en">Your first chamoe</span></h2>
+    <ol id="eat"></ol>
+  </div>
+</section>
+
+<section class="play" id="play">
+  <canvas id="game" tabindex="0" role="img" aria-label="Chamoe catching game. Move the basket with the pointer or the left and right arrow keys."></canvas>
+  <div class="hud" aria-hidden="true"><span id="pts">0</span><span id="sec">20</span></div>
+  <div class="box"><h2 id="gh" aria-live="polite"></h2><p id="gp"></p><button class="pill" id="go"></button></div>
+</section>
+
+<section class="end" id="end">
+  <canvas id="pile" aria-hidden="true"></canvas>
+  <h2 lang="ko">참외는 참외다</h2>
+  <p lang="en">Chamoe is chamoe.</p>
+  <button class="pill" id="drop"><span class="k">참외라고 부르기</span><span class="e" lang="en">Call it chamoe</span></button>
+  <button class="pill alt" id="copy" aria-live="polite"></button>
+</section>
+</main>
+
+<footer><details class="wrap">
+  <summary><span class="k">자료 출처</span><span class="e" lang="en">Sources</span></summary>
+  <ul>
+    <li><a href="https://morningcalm.koreanair.com/en/issues/july-august-2026-vol-50-no-04/k-food">Morning Calm, 2026</a></li>
+    <li><a href="https://www.heraldk.com/article/2026051515500062985">헤럴드경제, 2026</a></li>
+    <li><a href="https://www.mcst.go.kr/english/policy/kocis/newsView.jsp?pSeq=132">문화체육관광부 (Codex, 2016)</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Oriental_melon">Wikipedia</a></li>
+  </ul>
+</details></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T=(k,e)=>`<span class="k">${k}</span><span class="e" lang="en">${e}</span>`;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>(t=clamp(t),t*t*(3-2*t));
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+/* ───────── 편집하기 쉬운 내용 ───────── */
+// 떼어 낼 이름표: 이름, 색, 위치(%), 기울기, 이유
+const WRONG=[
+ {n:'Water<br>melon',b:'#12693f',x:22,y:42,r:-14,k:['그건 수박입니다','수박은 Citrullus속, 참외는 Cucumis속. 가족 모임에서 한참 떨어져 앉는 사이입니다.'],e:['That’s subak','Watermelon is genus Citrullus, chamoe is Cucumis. They sit far apart at family gatherings.']},
+ {n:'Yellow<br>melon',b:'#e2571c',x:43,y:27,r:8,k:['노란 건 맞지만','색깔은 이름이 아닙니다. 바나나를 ‘노란 과일’이라고 부르지는 않으니까요.'],e:['Yellow, yes','But a colour is not a name. Nobody calls a banana “yellow fruit”.']},
+ {n:'Honey<br>dew',b:'#4a9a3c',x:53,y:69,r:-7,k:['허니듀는 따로 있습니다','연둣빛 속살이 부드럽게 녹는 다른 멜론입니다. 참외는 아삭합니다.'],e:['Honeydew is taken','That’s another melon, pale green and soft. Chamoe crunches.']},
+ {n:'Oriental<br>melon',b:'#7a3fa0',x:67,y:34,r:12,k:['동양은 너무 넓습니다','사과를 ‘서양 과일’이라고 부르면 아무도 못 알아듣습니다.'],e:['The Orient is a big place','Try ordering an “Occidental apple” and see what arrives.']},
+ {n:'Korean<br>melon',b:'#1f5fc4',x:80,y:57,r:-10,k:['제일 가깝긴 합니다','2016년 국제식품규격위원회(Codex)가 정한 영어 이름입니다. 그래도 김치는 김치고, 참외는 참외입니다.'],e:['Close, and official','Codex made it the standard English name in 2016. Still, we say kimchi, not “Korean cabbage”. So: chamoe.']},
+];
+const KIN=[
+ {id:'water',b:'#17492c',c:'#fff',k:['수박은 수박이다','<em>Citrullus lanatus</em><br>빨갛고 물이 많습니다. 여름의 큰형님이지만 참외는 아닙니다.'],e:['Watermelon','<em>Citrullus lanatus</em><br>Red, huge, dripping. A summer legend, and not chamoe.']},
+ {id:'melon',b:'#dfe7b4',c:'#0d3b26',k:['멜론은 멜론이다','<em>Cucumis melo</em><br>참외와 같은 종이지만 향이 진하고 살이 부드럽습니다.'],e:['Netted melon','<em>Cucumis melo</em><br>The same species as chamoe, but perfumed and soft.']},
+ {id:'cuke',b:'#4e9b47',c:'#fff',k:['오이는 오이다','<em>Cucumis sativus</em><br>참외와 같은 속입니다. 아삭함은 닮았는데 달지 않습니다.'],e:['Cucumber','<em>Cucumis sativus</em><br>Same genus as chamoe. It shares the crunch, not the sugar.']},
+ {id:'chamoe',b:'#ffc914',c:'#0d3b26',k:['참외는 참외다','<em>Cucumis melo</em> var. <em>makuwa</em><br>오이처럼 아삭하고 멜론처럼 답니다. 그래서 이름이 따로 있습니다.'],e:['Chamoe','<em>Cucumis melo</em> var. <em>makuwa</em><br>Crisp like a cucumber, sweet like a melon. Hence its own name.']},
+];
+const STORY=[
+ {p:['early'],k:['삼국시대','중국을 거쳐 한반도에 들어온 것으로 봅니다.'],e:['Three Kingdoms era','Thought to have reached Korea by way of China.']},
+ {p:['bottle'],k:['고려시대','고려 사람들은 참외 모양으로 청자를 빚었습니다. 그중 한 점은 지금 국보입니다.'],e:['Goryeo dynasty','Potters shaped celadon bottles like chamoe. One of them is a National Treasure today.']},
+ {p:['frog','black'],k:['1920년대','얼룩덜룩한 개구리참외, 검은 먹통참외, 속이 빨간 감참외까지. 동네마다 참외가 달랐습니다.'],e:['1920s','Speckled frog chamoe, black chamoe, chamoe with red flesh. Every region had its own.']},
+ {p:['silver'],k:['1957년','일본에서 노란 ‘은천’ 품종이 들어옵니다. 한국의 품종 개량이 여기서 시작됩니다.'],e:['1957','A yellow variety, euncheon, arrives from Japan. Korean breeders get to work on it.']},
+ {p:['gold'],k:['1984년','한국에서 ‘금싸라기은천’이 태어납니다. 더 달고, 더 아삭하고, 더 오래갑니다. 지금 우리가 먹는 참외의 뿌리입니다.'],e:['1984','Korea breeds geumssaragi, “gold dust”: sweeter, crisper, longer-lasting. Today’s chamoe descends from it.']},
+];
+const EAT=[
+ {p:'gold',k:['차게 둔다','냉장고에서 시원해질 때까지. 제철은 6~7월입니다.'],e:['Chill it','Until properly cold. Peak season is June and July.']},
+ {p:'peel',k:['씻고 깎는다','줄무늬를 따라 듬성듬성 깎아도 좋습니다.'],e:['Wash and peel','Leaving a few golden strips on is fine.']},
+ {p:'open',k:['길게 가른다','세로로 반을 가르면 하얀 속이 나옵니다.'],e:['Halve it lengthwise','You’ll find white flesh and a sweet core.']},
+ {p:'half',k:['씨째 먹는다','가장 단 곳입니다. 그리고 “참외 맛있다”라고 말합니다.'],e:['Eat it, seeds and all','That’s the sweetest bit. Then say: chamoe masitda.']},
+];
+const SAME=[['김치는 김치다','Kimchi is kimchi.'],['비빔밥은 비빔밥이다','Bibimbap is bibimbap.'],['떡볶이는 떡볶이다','Tteokbokki is tteokbokki.'],['소주는 소주다','Soju is soju.'],['참외는 참외다','Chamoe is chamoe.']];
+const COPY={ko:'참외는 참외다. Chamoe is chamoe.',en:'It’s not a watermelon. It’s chamoe (참외).'};
+
+/* ───────── 문장 채우기 ───────── */
+const cv=(p,w=480,h=400)=>`<canvas data-snap="${p}" width="${w}" height="${h}" aria-hidden="true"></canvas>`;
+$('#rows').innerHTML=KIN.map((f,i)=>`<button aria-expanded="${i==3}" style="--b:${f.b};--c:${f.c}"><canvas data-slice="${f.id}" width="900" height="900" aria-hidden="true"></canvas><strong>${T(f.k[0],f.e[0])}</strong><span class="d">${T(f.k[1],f.e[1])}</span></button>`).join('');
+$('#vine').insertAdjacentHTML('beforeend',STORY.map(s=>`<li><div class="tx"><h3>${T(s.k[0],s.e[0])}</h3><p>${T(s.k[1],s.e[1])}</p></div><div class="pic ${s.p[1]?'pair':''}">${s.p.map(p=>cv(p,p=='bottle'?400:480,p=='bottle'?520:400)).join('')}</div></li>`).join(''));
+$('#sj').innerHTML=Array(10).fill(`<li>${cv('stand',200,280)}</li>`).join('');
+$('#eat').innerHTML=EAT.map(s=>`<li>${cv(s.p)}<h3>${T(s.k[0],s.e[0])}</h3><p>${T(s.k[1],s.e[1])}</p></li>`).join('');
+
+$('#same ul').innerHTML=SAME.map(a=>`<li>${T(...a)}</li>`).join('');
+let lang='ko',copyT=0;
+function copyLabel(done){$('#copy').textContent=done||(lang=='ko'?'한 줄 복사하기':'Copy the line')}
+function setLang(l){lang=l;const h=document.documentElement;h.lang=h.dataset.l=l;$('#ko').setAttribute('aria-pressed',l=='ko');$('#en').setAttribute('aria-pressed',l=='en');copyLabel();gameText();strip();try{localStorage.chamoeLang=l}catch{};requestAnimationFrame(()=>growVine(true))}
+$('#ko').onclick=()=>setLang('ko');$('#en').onclick=()=>setLang('en');
+$('#copy').onclick=async()=>{const s=COPY[lang];try{await navigator.clipboard.writeText(s);copyLabel(lang=='ko'?'복사했어요':'Copied')}catch{copyLabel(s)}clearTimeout(copyT);copyT=setTimeout(copyLabel,2600)};
+
+/* ───────── 단면 그림 ───────── */
+function slice(c,kind){
+ const g=c.getContext('2d'),S=c.width,R=S*.47;g.translate(S/2,S/2);
+ const blob=(r,wob=0,n=10)=>{g.beginPath();for(let i=0;i<=360;i++){const a=i/180*Math.PI,q=Math.abs(Math.cos(a*n/2)),rr=r*(1-wob*Math.exp(-(q*q)/.03));g[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath()};
+ const rad=(a,b,...st)=>{const q=g.createRadialGradient(0,0,a,0,0,b);st.forEach(([p,c])=>q.addColorStop(p,c));return q};
+ const pip=(a,d,l,w,col,hi)=>{g.save();g.rotate(a);g.translate(d,0);g.beginPath();g.moveTo(-l,0);g.quadraticCurveTo(-l*.1,-w*1.3,l*.75,-w*.75);g.quadraticCurveTo(l*1.15,0,l*.75,w*.75);g.quadraticCurveTo(-l*.1,w*1.3,-l,0);g.fillStyle=col;g.fill();g.beginPath();g.ellipse(l*.25,-w*.3,l*.4,w*.18,0,0,7);g.fillStyle=hi;g.fill();g.restore()};
+ const grain=(n,r,cols,z)=>{for(let i=0;i<n;i++){const a=rnd()*7,d=Math.sqrt(rnd())*r;g.fillStyle=cols[i%cols.length];g.beginPath();g.ellipse(Math.cos(a)*d,Math.sin(a)*d,z*(1+rnd()*2.4),z,a,0,7);g.fill()}};
+ if(kind=='water'){
+  blob(R);g.fillStyle='#2f8a45';g.fill();g.save();g.clip();for(let i=0;i<18;i++){g.save();g.rotate(i/18*6.283);g.fillStyle='#0c3a1f';g.beginPath();g.ellipse(R,0,R*.08,R*.075,0,0,7);g.fill();g.restore()}g.restore();
+  blob(R*.94);g.fillStyle=rad(R*.74,R*.94,[0,'#fbd9cf'],[.35,'#f4f7dc'],[1,'#bfdf9a']);g.fill();
+  blob(R*.83);g.fillStyle=rad(0,R*.83,[0,'#ff5a62'],[.75,'#ee2f45'],[.95,'#f4606a'],[1,'#f9a9a0']);g.fill();grain(900,R*.76,['rgba(255,190,180,.22)','rgba(170,0,30,.12)'],2.2);
+  for(let i=0;i<30;i++)pip(i/30*6.283+rnd()*.1,R*(.44+rnd()*.24),18,9,'#2a1210','rgba(255,255,255,.4)');
+ }else if(kind=='melon'){
+  blob(R);g.fillStyle='#b9b98a';g.fill();for(let i=0;i<150;i++){const a=rnd()*7;g.strokeStyle='#efe9c9';g.lineWidth=3;g.beginPath();g.moveTo(Math.cos(a)*R*.95,Math.sin(a)*R*.95);g.lineTo(Math.cos(a+.05)*R,Math.sin(a+.05)*R);g.stroke()}
+  blob(R*.955);g.fillStyle=rad(R*.3,R*.955,[0,'#f1f0b8'],[.5,'#cfe39a'],[.88,'#a2cc74'],[1,'#5f9a48']);g.fill();grain(900,R*.9,['rgba(255,255,230,.25)','rgba(90,140,50,.1)'],2.2);
+  blob(R*.38,.16,6);g.fillStyle=rad(0,R*.38,[0,'#f5b04e'],[1,'#f6d68b']);g.fill();for(let i=0;i<54;i++)pip(rnd()*7,R*(.08+rnd()*.24),17,6,'#fbeec4','#fff');
+ }else if(kind=='cuke'){
+  blob(R,.02,14);g.fillStyle='#1c5a2a';g.fill();blob(R*.95);g.fillStyle=rad(R*.4,R*.95,[0,'#e9f4c6'],[.7,'#cfe8a0'],[1,'#8cc460']);g.fill();grain(700,R*.9,['rgba(255,255,255,.3)','rgba(80,150,50,.1)'],2.2);
+  for(let k=0;k<3;k++){g.save();g.rotate(k*2.094);g.beginPath();g.ellipse(R*.34,0,R*.3,R*.27,0,0,7);g.fillStyle='rgba(170,212,120,.6)';g.fill();for(let i=0;i<8;i++){const a=(i-3.5)*.24;pip(a,R*(.4+.07*Math.cos(i*2)),25,9,'#f6f8d8','#fff')}g.restore()}
+ }else{
+  blob(R,.055);g.fillStyle='#ffb800';g.fill();for(let i=0;i<10;i++){g.save();g.rotate((i+.5)/10*6.283);g.fillStyle='#fffbe6';g.beginPath();g.ellipse(R*.935,0,R*.022,R*.075,0,0,7);g.fill();g.restore()}
+  blob(R*.925,.05);g.fillStyle=rad(R*.3,R*.925,[0,'#fffef6'],[.75,'#fffdf0'],[.94,'#f6f3c4'],[1,'#ecdf7c']);g.fill();grain(900,R*.86,['rgba(255,255,255,.7)','rgba(200,190,110,.1)'],2.2);
+  blob(R*.45,.2,6);g.fillStyle=rad(0,R*.45,[0,'#fff6cf'],[1,'#f3e29c']);g.fill();
+  for(let k=0;k<6;k++)for(let i=0;i<9;i++)pip(k/6*6.283+(rnd()-.5)*.62,R*(.12+rnd()*.25),18,7,i%2?'#f8e6ad':'#efd58a','#fffbe8');
+ }
+}
+$$('[data-slice]').forEach(c=>slice(c,c.dataset.slice));
+const rows=$$('#rows button');const openRow=b=>rows.forEach(o=>o.setAttribute('aria-expanded',o==b));
+rows.forEach(b=>{b.onclick=b.onfocus=()=>openRow(b);b.onpointerenter=e=>e.pointerType=='mouse'&&openRow(b)});
+
+/* ───────── 효과음: 누르거나 움직였을 때만 짧게 ───────── */
+let AC;const snd=(f0,f1,d=.12,type='sine',v=.12)=>{try{AC??=new AudioContext();if(AC.state=='suspended')AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch{}};
+const knock=()=>{snd(210,85,.16,'sine',.3);snd(520,190,.05,'triangle',.08)},pop=()=>snd(300,900,.09,'triangle',.12),bad=()=>snd(170,90,.22,'square',.04);
+
+/* ───────── 제 이름으로 부르는 것들 ───────── */
+const sl=$$('#same li');
+function strip(){if(calm)return;sl.forEach((l,i)=>{const b=l.parentNode.getBoundingClientRect(),y=b.top+(i+.5)*b.height/sl.length,q=ease((innerHeight*1.02-y)/(innerHeight*.42));l.style.transform=`translateX(${(1-q)*(i%2?-38:38)}vw)`;l.style.opacity=.08+.92*q})}
+addEventListener('scroll',strip,{passive:true});addEventListener('resize',strip);strip();
+
+/* ───────── 이름표 떼기 ───────── */
+const slot2=$('#s2');let left=0;
+const why=h=>$('#why').innerHTML=h;
+function stick(){
+ $$('.stk').forEach(s=>s.remove());$('#true').classList.remove('on');left=WRONG.length;
+ why(T('스티커를 잡아 떼어 보세요. 눌러도 떨어집니다.','Grab a sticker and pull it off. A tap works too.'));
+ WRONG.forEach(w=>{
+  const b=document.createElement('button');b.className='stk';b.lang='en';b.innerHTML=w.n;
+  b.setAttribute('aria-label',`Peel off: ${w.n.replace('<br>',' ')}`);
+  b.style.cssText=`left:${w.x}%;top:${w.y}%;--b:${w.b};transform:rotate(${w.r}deg)`;slot2.append(b);
+  let sx,sy,x=0,y=0,vx=0,vy=0,on=false,off=false;
+  const put=r=>b.style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`;
+  b.onpointerdown=e=>{if(off)return;on=true;sx=e.clientX;sy=e.clientY;vx=vy=0;b.setPointerCapture(e.pointerId);b.classList.add('lift')};
+  b.onpointermove=e=>{if(!on)return;const nx=e.clientX-sx,ny=e.clientY-sy;vx=mix(vx,nx-x,.5);vy=mix(vy,ny-y,.5);x=nx;y=ny;put(w.r+x*.06)};
+  b.onpointerup=b.onpointercancel=()=>{on=false};
+  b.onlostpointercapture=()=>{on=false;b.classList.remove('lift');const d=Math.hypot(x,y);if(d>6&&d<46&&!off){x=y=0;put(w.r)}else if(d>=46)peel()};
+  b.onclick=()=>{if(Math.hypot(x,y)<=6)peel()};
+  function peel(){
+   if(off)return;off=true;left--;pop();b.disabled=true;b.style.pointerEvents='none';b.classList.add('lift');
+   why(`<b>${T(w.k[0],w.e[0])}</b>${T(w.k[1],w.e[1])}`);kick=.5;
+   if(Math.hypot(vx,vy)<3){vx=(w.x-50)*.12;vy=-13}
+   let r=w.r+x*.06,vr=(vx||1)*.7,last=performance.now();
+   const fall=t=>{const k=Math.min(3,(t-last)/16.7);last=t;vy+=.95*k;x+=vx*k;y+=vy*k;r+=vr*k;put(r);if(y<innerHeight*1.1)requestAnimationFrame(fall);else b.classList.add('gone')};
+   calm?b.classList.add('gone'):requestAnimationFrame(fall);
+   if(!left)setTimeout(()=>{$('#true').classList.add('on');kick=1;knock();setTimeout(()=>{if(left)return;$('#why').insertAdjacentHTML('beforeend',`<br><button class="pill" id="again">${T('이름표 다시 붙이기','Put the stickers back')}</button>`);$('#again').onclick=stick},900)},650);
+  }
+ });
+}
+let kick=0;stick();
+
+/* ───────── 덩굴 연표 ───────── */
+const vs=$('#vine>svg');let vlen=0,vleaf=[],vkey='',lenAt=y=>y;
+const leafD='M0 0C-8-20-34-16-38-34-54-40-50-62-36-68-34-88-10-92 0-80 10-92 34-88 36-68 50-62 54-40 38-34 34-16 8-20 0 0Z';
+function growVine(force){
+ const ol=$('#vine'),W=ol.clientWidth,H=ol.clientHeight,key=W+'x'+H;if(!W)return;
+ if(force||key!=vkey){vkey=key;
+  const li=$$('#vine li'),small=innerWidth<=800,cx=small?W*.36+14:W/2,amp=small?13:46;let d=`M${cx} -40`,y0=-40,s=1;
+  const nodes=li.map(l=>l.offsetTop+l.offsetHeight/2);
+  [...nodes,H+30].forEach(y=>{const m=(y+y0)/2;d+=` C${cx+amp*2*s} ${mix(y0,m,.7)} ${cx+amp*2*s} ${mix(m,y,.3)} ${cx} ${y}`;y0=y;s=-s});
+  const z=small?.5:1;
+  vs.innerHTML=`<path d="${d}"/>`;const pp=vs.firstChild,pl=pp.getTotalLength(),at=y=>{let a=0,b=pl;for(let i=0;i<18;i++){const m=(a+b)/2;pp.getPointAtLength(m).y<y?a=m:b=m}return a};lenAt=at;
+  vs.innerHTML+=`<path d="${d}" fill="none" stroke="#0f5a37" stroke-width="${small?6:10}" stroke-linecap="round"/>`+nodes.flatMap((y,i)=>[[y-6,i%2&&!small?1:-1,1],[y+70,i%2?-1:1,.7]]).map(([y,s,k],i)=>`<g transform="translate(${pp.getPointAtLength(at(y)).x},${y})"><g class="lf" style="transition:transform .7s cubic-bezier(.3,1.6,.5,1)">${i%2?`<g transform="scale(${z*.8}) translate(${s*20},0)">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-17" rx="11" ry="17" fill="#ffc914" transform="rotate(${a})"/>`).join('')}<circle r="8" fill="#f08c00"/></g>`:`<path d="${leafD}" fill="#1c7a49" transform="rotate(${s*62}) scale(${z*k*1.15})"/><path d="M0 0V-62M0-22L-24-46M0-22L24-46" stroke="#0f5a37" stroke-width="3" fill="none" transform="rotate(${s*62}) scale(${z*k*1.15})"/>`}</g></g>`).join('');
+  vs.firstChild.remove();const p=vs.querySelector('path');vlen=pl;p.style.strokeDasharray=vlen;
+  vleaf=[...vs.querySelectorAll('.lf')].map((g,i)=>[g,nodes[i>>1]+(i%2?70:-6)]);
+ }
+ const top=ol.getBoundingClientRect().top,q=calm?1:clamp((innerHeight*.68-top)/H);
+ vs.querySelector('path').style.strokeDashoffset=vlen-(calm?vlen:lenAt(q*(H+30)));
+ vleaf.forEach(([g,y])=>g.style.transform=q*H+4>=y?'scale(1)':'scale(0)');
+}
+addEventListener('scroll',()=>growVine(),{passive:true});addEventListener('resize',()=>growVine(true));
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(e.target.classList.add('in'),seen.unobserve(e.target))),{threshold:.35});
+$$('.pic').forEach(p=>seen.observe(p));
+
+/* ───────── 발음 ───────── */
+$('#hear').onclick=()=>{const t=$('#two');t.classList.remove('talk');void t.offsetWidth;t.classList.add('talk');
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('참외');u.lang='ko-KR';u.rate=.75;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}};
+
+/* ───────── 3D 참외 ───────── */
+const sprites=[];
+function start3D(THREE){
+ const canvas=$('#gl'),ren=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+ ren.setClearColor(0,0);
+ const V=THREE.Vector3,PI=Math.PI,N=10,R=.56;
+ // 조명 환경: 큰 창 두 개가 있는 스튜디오
+ const es=new THREE.Scene();es.background=new THREE.Color(.62,.6,.55);
+ const box=(x,y,z,w,h,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ box(-3,5,4,4,3,7);box(5,2,2,1.4,5,4);box(0,-5,1,8,8,.45);
+ const env=new THREE.PMREMGenerator(ren).fromScene(es,.03).texture;
+
+ // 껍질 무늬
+ function skin(kind){
+  const W=1024,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const P={gold:['#ffbd05','#fffbe9',26],silver:['#f7cf3e','#fffdf0',34],early:['#cfd06a','#eef0c0',22],frog:['#6fa04a','#dfe6a8',15],black:['#1f3324','#3c5a3c',12],peel:['#ffbd05','#fffbe9',26]}[kind];
+  g.fillStyle=P[0];g.fillRect(0,0,W,H);
+  const spot=(n,cols,a,b,al)=>{for(let i=0;i<n;i++){g.globalAlpha=al*rnd();g.fillStyle=cols[i%cols.length];g.beginPath();g.ellipse(rnd()*W,rnd()*H,a+rnd()*b,(a+rnd()*b)*2.2,0,0,7);g.fill()}g.globalAlpha=1};
+  if(kind=='frog'){spot(1100,['#23502a','#2f6a34','#1c4424'],5,15,.95);spot(500,['#a9c56a'],3,7,.8)}
+  else if(kind=='black')spot(700,['#142519','#2d4a30'],4,14,.6);
+  else spot(1500,['#ff9d00','#ffd23e','#ffc21a'],3,13,.2);
+  if(kind=='peel')for(let i=0;i<N;i+=2){g.fillStyle='#fdf8d8';g.beginPath();const x=(i+.5)/N*W;for(let y=60;y<=964;y+=20)g.lineTo(x-56-rnd()*4,y);for(let y=964;y>=60;y-=20)g.lineTo(x+56+rnd()*4,y);g.fill()}
+  for(let k=-1;k<=N;k++){const cx=k/N*W;let w=P[2];
+   for(let pass=0;pass<3;pass++){g.fillStyle=P[1];g.globalAlpha=[.35,.6,1][pass];g.beginPath();const e=[],ww=w*[1.35,1.12,.88][pass];
+    for(let y=0;y<=H;y+=8)e.push([y,ww*(.8+.22*Math.sin(y*.021+k*2)+.14*rnd())*.5]);
+    e.forEach(([y,q])=>g.lineTo(cx-q,y));e.reverse().forEach(([y,q])=>g.lineTo(cx+q,y));g.fill()}g.globalAlpha=1}
+  const e=g.createLinearGradient(0,0,0,H),t=kind=='black'||kind=='frog'?'rgba(120,130,60,':'rgba(150,160,40,';e.addColorStop(0,t+'.75)');e.addColorStop(.07,t+'0)');e.addColorStop(.95,t+'0)');e.addColorStop(1,t+'.9)');g.fillStyle=e;g.fillRect(0,0,W,H);
+  const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.wrapS=THREE.RepeatWrapping;x.anisotropy=8;return x;
+ }
+ const mats={};const skinMat=k=>mats[k]??=new THREE.MeshPhysicalMaterial({map:skin(k),roughness:.42,clearcoat:.55,clearcoatRoughness:.28,envMap:env,envMapIntensity:.56});
+
+ // 몸통: 길이 2, 골 10개
+ const rad=u=>R*Math.pow(Math.sin(PI*u),.86)*(1+.07*Math.cos(PI*u));
+ const P=(u,v,o)=>{u=clamp(u,.0006,.9994);const a=((v/(2*PI)*N)%1+1)%1,d=Math.min(a,1-a)*2*PI/N,r=rad(u)*(1-.05*Math.exp(-(d*d)/.011)),x=-Math.cos(PI*u)*(1-.022*Math.exp(-(r*r)/.006));return o.set(x,r*Math.cos(v),r*Math.sin(v))};
+ function half(v0){
+  const A=120,B=90,pos=[],nor=[],uv=[],ix=[],p=new V,a=new V,b=new V,c=new V,d=new V;
+  for(let i=0;i<=A;i++)for(let j=0;j<=B;j++){const u=i/A,v=v0+j/B*PI,uu=clamp(u,.004,.996);P(u,v,p);
+   P(uu+.002,v,a);P(uu-.002,v,b);P(uu,v+.004,c);P(uu,v-.004,d);a.sub(b);c.sub(d);const n=new V().crossVectors(c,a).normalize();if(n.dot(new V(p.x*.3,p.y,p.z))<0)n.negate();
+   pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);uv.push(v/(2*PI),u);
+   if(i<A&&j<B){const q=i*(B+1)+j,s=q+B+1;ix.push(q,q+1,s,s,q+1,s+1)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
+  return g;
+ }
+ const gTop=half(-PI/2),gBot=half(PI/2);
+ // 단면
+ const core=(x,z)=>1-ease((Math.hypot(x/.74,z/.23)-.72)/.36);
+ function face(sign){const A=90,B=40,pos=[],uv=[],ix=[],p=new V;
+  for(let i=0;i<=A;i++)for(let j=0;j<=B;j++){P(i/A,PI/2,p);const z=p.z*(j/B*2-1);pos.push(p.x,sign*.055*core(p.x,z),z);uv.push(p.x/2+.5,z/1.24+.5);if(i<A&&j<B){const q=i*(B+1)+j,s=q+B+1;ix.push(q,s,q+1,s,s+1,q+1)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g}
+ const fTex=(()=>{const c=document.createElement('canvas'),W=c.width=1600,H=c.height=992,g=c.getContext('2d'),X=x=>(x/2+.5)*W,Z=z=>(z/1.24+.5)*H,p=new V;
+  const shape=k=>{g.beginPath();for(let i=0;i<=100;i++){P(i/100,PI/2,p);g.lineTo(X(p.x*(k*.4+.6)),Z(p.z*k))}for(let i=100;i>=0;i--){P(i/100,PI/2,p);g.lineTo(X(p.x*(k*.4+.6)),Z(-p.z*k))}g.closePath()};
+  g.fillStyle='#ffb300';g.fillRect(0,0,W,H);[[.972,'#f2dc6a'],[.95,'#f5efb4'],[.92,'#faf7d6'],[.87,'#fdfbe8'],[.78,'#fffef4']].forEach(([k,c])=>{shape(k);g.fillStyle=c;g.fill()});
+  shape(.9);g.save();g.clip();for(let i=0;i<2600;i++){g.fillStyle=i%2?'rgba(255,255,255,.5)':'rgba(190,185,110,.07)';g.beginPath();g.ellipse(rnd()*W,rnd()*H,3+rnd()*9,2,0,0,7);g.fill()}g.restore();
+  const soft=(y,rx,ry,c0,c1)=>{g.save();g.translate(W/2,y);g.scale(rx,ry);const q=g.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,c0);q.addColorStop(.88,c0);q.addColorStop(1,c1);g.fillStyle=q;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()};
+  soft(H/2,.37*W,.19*H,'rgba(244,231,166,1)','rgba(244,231,166,0)');for(const k of[-1,1])soft(H/2+k*H*.08,.31*W,H*.034,'rgba(253,246,207,.9)','rgba(253,246,207,0)');
+  g.lineWidth=2;for(let i=0;i<260;i++){const x=(rnd()*2-1)*.64,s=rnd()<.5?-1:1;g.strokeStyle=rnd()<.5?'rgba(255,255,240,.7)':'rgba(214,190,96,.35)';g.beginPath();g.moveTo(X(x),H/2+s*4);g.quadraticCurveTo(X(x+.03),H/2+s*50,X(x+(rnd()-.5)*.1),H/2+s*(70+rnd()*80)*Math.sqrt(1-x*x*1.7));g.stroke()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
+ const fMat=new THREE.MeshPhysicalMaterial({map:fTex,roughness:.38,clearcoat:.5,clearcoatRoughness:.3,envMap:env,envMapIntensity:.42,side:2});
+ const sMat=new THREE.MeshPhysicalMaterial({color:'#f4dfa0',roughness:.25,clearcoat:1,envMap:env,envMapIntensity:.7}),sGeo=new THREE.SphereGeometry(1,14,10);
+ { // 씨앗은 한쪽이 뾰족하다
+  const a=sGeo.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),k=x>0?1-.55*x*x:1;a.setY(i,a.getY(i)*k);a.setZ(i,a.getZ(i)*k)}sGeo.computeVertexNormals()}
+ function seeds(sign){const pts=[];for(let r=0;r<4;r++)for(let i=0;i<27;i++){const x=(i/26*2-1)*.62+(rnd()-.5)*.035,side=r%2?1:-1,z=side*((r<2?.055:.125)+(rnd()-.5)*.04)*Math.sqrt(1-x*x*1.55);pts.push([x,z,side])}
+  const m=new THREE.InstancedMesh(sGeo,sMat,pts.length),o=new THREE.Object3D;pts.forEach(([x,z,s],i)=>{o.position.set(x,sign*(.055*core(x,z)-.007),z);o.rotation.set((rnd()-.5)*.7,s*PI/2+(rnd()-.5)*1.0,0);o.scale.set(.036,.0135,.0165);o.updateMatrix();m.setMatrixAt(i,o.matrix)});return m}
+ const seedT=seeds(1),seedB=seeds(-1),faceT=face(1),faceB=face(-1);
+ // 꼭지
+ const stemG=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V(.9,0,0),new V(1.03,.01,0),new V(1.13,.05,.02),new V(1.2,.13,.03)]),20,.03,9),stemM=new THREE.MeshStandardMaterial({color:'#7f8f35',roughness:.8,envMap:env});
+ const capG=new THREE.SphereGeometry(.036,10,8),scarG=new THREE.SphereGeometry(.05,16,10),scarM=new THREE.MeshStandardMaterial({color:'#c49a4a',roughness:.9,envMap:env});
+ function fruit(kind){
+  const root=new THREE.Group,spin=new THREE.Group,top=new THREE.Group,bot=new THREE.Group,m=skinMat(kind);
+  top.add(new THREE.Mesh(gTop,m),new THREE.Mesh(faceT,fMat),seedT.clone());bot.add(new THREE.Mesh(gBot,m),new THREE.Mesh(faceB,fMat),seedB.clone());
+  const st=new THREE.Mesh(stemG,stemM),ca=new THREE.Mesh(capG,stemM),sc=new THREE.Mesh(scarG,scarM);ca.position.set(1.2,.13,.03);sc.position.x=-.95;sc.scale.set(.35,1,1);top.add(st,ca,sc);
+  spin.add(top,bot);root.add(spin);
+  return{root,spin,top,bot,open(o){top.rotation.x=o*PI/2;bot.rotation.x=o*PI/2;top.position.set(o*.12,o*.53,-o*.12);bot.position.set(-o*.05,-o*.53,o*.05)}};
+ }
+ function lights(s){const k=new THREE.DirectionalLight('#fff6df',1.62);k.position.set(-2.5,4,5);const f=new THREE.DirectionalLight('#ffd98a',.5);f.position.set(4,-2,3);s.add(k,f,new THREE.HemisphereLight('#ffffff','#ffc65a',.6))}
+ const cam=new THREE.PerspectiveCamera(26,1,.1,60);cam.position.z=10;const Hw=2*10*Math.tan(13*PI/180);
+
+ /* 정지 이미지: 같은 참외를 촬영해 본문 그림으로 쓴다 */
+ {
+  const s=new THREE.Scene();lights(s);const c2=new THREE.PerspectiveCamera(24,1,.1,40);c2.position.z=6;const h=2*6*Math.tan(12*PI/180);
+  const fr={};const get=k=>fr[k]??=fruit(k);
+  const vase=()=>{const pr=new THREE.SplineCurve([[0,-1.05],[.4,-1.05],[.36,-.86],[.3,-.74],[.5,-.52],[.62,-.15],[.5,.2],[.22,.42],[.13,.6],[.12,.85],[.17,1.02],[.36,1.16]].map(a=>new THREE.Vector2(...a))).getPoints(110);
+   const g=new THREE.LatheGeometry(pr,160),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),t=Math.atan2(z,x),q=Math.abs(Math.sin(t*4)),b=y>-.74&&y<.42?Math.sin((y+.74)/1.16*PI):0,f=y<-.76?.05*(Math.cos(t*20)):0,m=y>1?.1*Math.cos(t*8)*(y-1)/.16:0,k=1-.16*b*Math.exp(-q*q/.05)+f+m;a.setX(i,x*k);a.setZ(i,z*k)}g.computeVertexNormals();
+   const r=new THREE.Group;r.add(new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:'#7fae98',roughness:.28,clearcoat:.9,clearcoatRoughness:.15,envMap:env,envMapIntensity:.7,side:2})));return r};
+  const shoot=(o,w,hh,z)=>{s.add(o);ren.setPixelRatio(1);ren.setSize(w,hh,false);c2.aspect=w/hh;c2.updateProjectionMatrix();o.scale.setScalar(z*h/2*Math.min(1,w/hh));ren.render(s,c2);s.remove(o)};
+  const pose=(k,rx,ry,rz,o=0)=>{const f=get(k);f.root.rotation.set(0,ry,rz);f.spin.rotation.x=rx;f.open(o);f.top.visible=true;f.root.position.set(0,0,0);return f.root};
+  const cache={};
+  $$('[data-snap]').forEach(c=>{const k=c.dataset.snap,w=c.width,hh=c.height;let src=cache[k];
+   if(!src){let o,z=.9;
+    if(k=='bottle'){o=vase();o.rotation.x=.16;z=1.02}
+    else if(k=='stand'){o=pose('gold',.3,.15,1.42);z=1.08}
+    else if(k=='open'){o=pose('gold',0,0,1.25,1);z=.64}
+    else if(k=='half'){o=pose('gold',.0,-.25,.35,1);get('gold').top.visible=false;o.position.set(-.2,.52,0);z=.86}
+    else o=pose(k,.35+(k=='frog'?1:0),k=='black'?.5:.3,k=='black'?-.35:.42);
+    shoot(o,w,hh,z);src=cache[k]=document.createElement('canvas');src.width=w;src.height=hh;src.getContext('2d').drawImage(canvas,0,0)}
+   c.getContext('2d').drawImage(src,0,0)});
+  for(let i=0;i<4;i++){shoot(pose('gold',i*1.7,.25-i*.2,0),320,320,.92);const q=document.createElement('canvas');q.width=q.height=320;q.getContext('2d').drawImage(canvas,0,0);sprites.push(q)}
+ }
+
+ /* 무대 */
+ const scene=new THREE.Scene();lights(scene);const hero=fruit('gold');scene.add(hero.root);
+ const shc=document.createElement('canvas');shc.width=shc.height=256;{const g=shc.getContext('2d'),q=g.createRadialGradient(128,128,0,128,128,128);q.addColorStop(0,'rgba(70,35,0,.5)');q.addColorStop(.5,'rgba(70,35,0,.2)');q.addColorStop(1,'rgba(70,35,0,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shc),transparent:true,depthWrite:false}));sh.position.z=-3;scene.add(sh);
+ let W=0,H=0;const size=()=>{W=canvas.clientWidth;H=canvas.clientHeight;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};size();new ResizeObserver(size).observe(canvas);
+
+ // 돌리기, 톡 치기
+ let vs_=0,us=.5,uy=0,uyT=0,grab=null,hop=0,vh=0,mx=0,my=0;const hz=$('#hero');
+ hz.addEventListener('pointerdown',e=>{grab={x:e.clientX,y:e.clientY,m:0};hz.setPointerCapture(e.pointerId)});
+ hz.addEventListener('pointermove',e=>{if(!grab)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;grab.m+=Math.abs(dx)+Math.abs(dy);vs_=dy*.011-dx*.004;us+=vs_;uyT=clamp(uyT+dx*.007,-1.1,1.1);grab.x=e.clientX;grab.y=e.clientY});
+ const drop=()=>{if(grab&&grab.m<8&&hop==0){vh=calm?0:.075;knock()}grab=null};hz.addEventListener('pointerup',drop);hz.addEventListener('pointercancel',()=>grab=null);
+ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+
+ const r1=$('#s1'),r2=$('#s2'),r3=$('#s3'),sN=$('#names'),sC=$('#cut'),lead=$('#lead'),lis=$$('.cut li');
+ lead.innerHTML='<path/><circle r="7"/>'.repeat(3);const pa=[...lead.querySelectorAll('path')],ci=[...lead.querySelectorAll('circle')];
+ const anchors=[['top',new V(.35,.5,0)],['bot',new V(.42,0,-.36)],['bot',new V(-.18,-.03,-.06)]];
+ const cen=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,Math.max(b.width,b.height)]};
+ let t0=performance.now(),intro=calm?1:0,op=0,visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe($('#stage'));
+ function frame(now){
+  requestAnimationFrame(frame);const real=Math.max(0,(now-t0)/16.7),dt=Math.min(3,real);t0=now;if(!visible)return;
+  const vhp=innerHeight,ab=ease((vhp-sN.getBoundingClientRect().top)/vhp),cT=sC.getBoundingClientRect().top,bc=ease((vhp-cT)/vhp);
+  const opT=ease((-cT+vhp*.12)/(vhp*.62));op=calm?opT:mix(op,opT,1-Math.pow(.84,dt));
+  const a=cen(r1),b=cen(r2),c=cen(r3),pinTop=canvas.getBoundingClientRect().top;
+  const m=[0,1,2].map(i=>mix(mix(a[i],b[i],ab),c[i],bc));
+  // 등장: 오른쪽 위에서 굴러 들어온다
+  intro=Math.min(1,intro+.013*Math.min(real,20));const it=1-Math.pow(1-intro,4);
+  if(!grab){vs_*=Math.pow(.95,dt);us+=(vs_+(calm?0:.0035))*dt;uyT*=Math.pow(.985,dt)}uy=mix(uy,uyT,1-Math.pow(.85,dt));
+  hop+=vh*dt;vh-=.0062*dt;if(hop<=0){hop=0;vh=vh<-.02?-vh*.38:0}
+  kick*=Math.pow(.9,dt);const free=(1-ab)*(1-bc),spin=((us+PI)%(2*PI)+2*PI)%(2*PI)-PI;
+  const wpp=Hw/H,L=m[2]*(1-.0*op),s=L*wpp/2;
+  const x=(m[0]-W/2)*wpp+(1-it)*W*wpp*.9,y=-(m[1]-pinTop-H/2)*wpp+(1-it)*H*wpp*.45+hop*free;
+  hero.root.position.set(x,y,0);
+  const sq=vh<0&&hop<.05?hop:0;hero.root.scale.set(s*(1+kick*.03),s*(1-kick*.05),s);
+  hero.root.rotation.set(my*.12*(calm?0:1),mix(.28,0,ab)*(1-bc)+uy*free+mx*.22*(calm?0:1)*(1-ab*(1-bc)),mix(mix(.52,-.04,ab),1.3,bc)+Math.sin(now*.03)*kick*.05);
+  hero.spin.rotation.x=mix(spin,0,Math.max(ab,bc))+(1-it)*-9;
+  hero.open(op);
+  sh.position.x=x*1.3+.12;sh.position.y=(y-hop*free)*1.3-s*(.8-.1*bc);sh.scale.set(s*mix(3.1,3.2,bc),s*1.25,1);sh.material.opacity=it*(1-hop*.5)*(1-.35*ab);
+  ren.render(scene,cam);
+  if(W>800){const k=ease((op-.8)/.2);lead.style.opacity=k;if(k>0){hero.root.updateMatrixWorld();const lb=lead.getBoundingClientRect();lis.forEach((li,i)=>{const h=li.querySelector('h3'),q=anchors[i][1].clone().applyMatrix4(hero[anchors[i][0]].matrixWorld).project(cam),px=(q.x+1)/2*W,py=(1-q.y)/2*H+pinTop-lb.top,g=[...h.children].find(z=>z.offsetWidth)?.getBoundingClientRect();if(!g)return;const x0=g.right+14,y0=g.top+g.height/2-lb.top,ex=mix(x0,px,k),kx=Math.max(x0+20,c[0]-m[2]*.62);
+   pa[i].setAttribute('d',`M${x0} ${y0}H${Math.min(ex,kx)}`+(ex>kx?`L${ex} ${mix(y0,py,clamp((ex-kx)/(px-kx)))}`:''));ci[i].setAttribute('cx',px);ci[i].setAttribute('cy',py);ci[i].style.opacity=k>.95?1:0})}}
+ }
+ requestAnimationFrame(frame);
+}
+import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(T=>{start3D(T);dispatchEvent(new Event('sprites'))}).catch(()=>document.documentElement.classList.add('no3d'));
+
+/* ───────── 참외 더미 ───────── */
+{
+ const c=$('#pile'),g=c.getContext('2d'),sec=$('#end'),B=[];let W=0,H=0,on=false,run=false,ptr=null,first=true;
+ const size=()=>{const d=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);draw()};
+ const rr=()=>clamp(W*.048,27,56);
+ function draw(){g.clearRect(0,0,W,H);for(const b of B){g.save();g.translate(b.x,b.y);g.rotate(b.a);const z=b.r*2.9;if(sprites.length)g.drawImage(sprites[b.i],-z/2,-z/2,z,z);else{g.fillStyle='#ffb300';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.ellipse(0,0,b.r*1.3,b.r*.75,0,0,7);g.fill();g.stroke()}g.restore()}}
+ function step(){
+  for(const b of B){b.vy+=.42;b.x+=b.vx;b.y+=b.vy;b.a+=b.w;b.vx*=.995;b.w*=.985;
+   if(ptr){const dx=b.x-ptr.x,dy=b.y-ptr.y,d=Math.hypot(dx,dy)||1,q=b.r+34;if(d<q){b.vx+=dx/d*1.6;b.vy+=dy/d*1.6}}}
+  for(let k=0;k<4;k++){for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,q=(a.r+b.r)*.95;if(d<q){const nx=dx/d,ny=dy/d,o=(q-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){const p=v*.6;a.vx+=p*nx;a.vy+=p*ny;b.vx-=p*nx;b.vy-=p*ny;a.w+=p*.004*nx;b.w-=p*.004*nx}}}
+   for(const b of B){const f=H-b.r*.85;if(b.y>f){b.y=f;b.vy*=-.28;b.vx*=.94;b.w=mix(b.w,b.vx/b.r,.3)}if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.4}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.4}}}
+ }
+ let last=0,acc=0;
+ function loop(t){if(!on){run=false;return}requestAnimationFrame(loop);acc=Math.min(50,acc+t-last);last=t;let n=0;while(acc>=16.6){step();acc-=16.6;n++}if(n)draw()}
+ const go=()=>{if(calm){for(let i=0;i<500;i++)step();draw()}else if(!run&&on){run=true;last=performance.now();requestAnimationFrame(loop)}};
+ const add=(n,cx)=>{for(let i=0;i<n;i++){if(B.length>=70)B.shift();const r=rr()*(.88+Math.random()*.24);B.push({r,x:cx==null?Math.random()*W:cx+(Math.random()-.5)*160,y:-r*2-Math.random()*(cx==null?H*.9:120),vx:(Math.random()-.5)*7,vy:0,a:Math.random()*6.3,w:(Math.random()-.5)*.2,i:i%Math.max(1,sprites.length)})}go()};
+ new ResizeObserver(size).observe(c);
+ new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on){if(first){first=false;add(innerWidth<=800?12:22)}else go()}},{threshold:.08}).observe(sec);
+ sec.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect();ptr={x:e.clientX-b.left,y:e.clientY-b.top}});sec.addEventListener('pointerleave',()=>ptr=null);
+ $('#drop').onclick=()=>{knock();add(7,W/2)};
+}
+
+/* ───────── 참외만 받기 ───────── */
+let gameText=()=>{};
+{
+ const LEN=20,sec=$('#play'),c=$('#game'),g=c.getContext('2d'),BAD=KIN.slice(0,3).map(k=>({im:$(`[data-slice=${k.id}]`),k:{water:'수박은 수박!',melon:'멜론은 멜론!',cuke:'오이는 오이!'}[k.id],e:{water:'That’s watermelon!',melon:'That’s melon!',cuke:'That’s cucumber!'}[k.id]}));
+ // 큰 단면 그림은 작게 줄여 두고 쓴다
+ BAD.forEach(b=>{const q=document.createElement('canvas');q.width=q.height=200;q.getContext('2d').drawImage(b.im,0,0,200,200);b.im=q});
+ let W=0,H=0,on=false,state='idle',pts=0,best=0,t=0,next=0,fr=[],fl=[],bx=0,tx=0,key=0,last=0,shake=0;try{best=+localStorage.chamoeBest||0}catch{}
+ const size=()=>{const d=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);bx=tx=W/2;draw()};
+ const bw=()=>clamp(W*.15,112,190);
+ gameText=()=>{const k=lang=='ko',done=state=='done';
+  $('#gh').textContent=!done?(k?'참외만 받아 주세요':'Catch only the chamoe'):k?`참외 ${pts}개!`:`${pts} chamoe!`;
+  $('#gp').textContent=!done?(k?'20초 동안 바구니를 좌우로 움직이세요. 수박, 멜론, 오이를 받으면 하나씩 줄어듭니다.':'Move the basket for 20 seconds. Watermelon, melon and cucumber cost you one each.'):
+   pts>=18?(k?'이제 어디 가서도 참외를 못 알아볼 일은 없겠네요.':'Nobody will ever sell you a “yellow watermelon” again.'):pts>=9?(k?'꽤 잘 알아보시네요. ':'Good eye. ')+(k?`최고 기록은 ${best}개입니다.`:`Your best is ${best}.`):(k?'괜찮습니다. 노랗고 하얀 줄이 있으면 참외입니다.':'No worries. Golden with white stripes: that’s the one.');
+  $('#go').textContent=done?(k?'다시 하기':'Play again'):(k?'시작하기':'Start')};
+ function basket(){const w=bw(),h=w*.5,y=H-h-22,x=bx+Math.sin(shake*30)*shake*10;
+  g.save();g.translate(x,y);
+  g.fillStyle='#7a4a1c';g.beginPath();g.ellipse(0,0,w/2,h*.2,0,0,7);g.fill();
+  const n=Math.min(pts,5);for(let i=0;i<n;i++)fruit(((i-(n-1)/2)*w)/6,-h*.06-(i%2)*6,w*.2,i*1.3+.4,sprites[i%4]);
+  g.beginPath();g.moveTo(-w/2,0);g.bezierCurveTo(-w*.3,h*.27,w*.3,h*.27,w/2,0);g.lineTo(w*.39,h);g.quadraticCurveTo(0,h*1.12,-w*.39,h);g.closePath();g.fillStyle='#c98a3c';g.fill();g.save();g.clip();
+  for(let r=0;r<7;r++)for(let k=-8;k<8;k++){g.fillStyle=(r+k)%2?'#e2ab5c':'#b57529';g.beginPath();g.ellipse((k+.5)*w/14,h*(.1+r*.16)+Math.cos(k/8*1.6)*h*.13,w/27,h*.066,0,0,7);g.fill()}g.restore();
+  g.strokeStyle='#f0c27a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-w/2,0);g.bezierCurveTo(-w*.3,h*.27,w*.3,h*.27,w/2,0);g.stroke();g.restore();return y}
+ function fruit(x,y,r,a,im){g.save();g.translate(x,y);g.rotate(a);if(im)g.drawImage(im,-r*1.35,-r*1.35,r*2.7,r*2.7);else{g.fillStyle='#ffc914';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.ellipse(0,0,r*1.25,r*.72,0,0,7);g.fill();g.stroke()}g.restore()}
+ const REST=[[.1,.2,1.5,.5,0],[.88,.24,1.3,-.6,'water'],[.2,.52,1.1,.3,'cuke'],[.8,.58,1.6,-.5,1],[.07,.82,1.2,.8,'melon'],[.93,.88,1.1,.3,2],[.3,.8,1.2,-.9,3],[.68,.84,1,.2,'cuke']];
+ const ID={water:0,melon:1,cuke:2};
+ function draw(){g.clearRect(0,0,W,H);
+  if(state!='run')for(const [x,y,z,a,k] of REST){if(W<=800&&y<.55)continue;const q=clamp(W*.05,34,60)*z;typeof k=='number'?fruit(x*W,y*H,q,a,sprites[k]):fruit(x*W,y*H,q*.72,a,BAD[ID[k]].im)}
+  for(const f of fr)f.bad?(g.save(),g.translate(f.x,f.y),g.rotate(f.a),g.drawImage(f.bad.im,-f.r,-f.r,f.r*2,f.r*2),g.restore()):fruit(f.x,f.y,f.r,f.a,sprites[f.i]);
+  basket();g.textAlign='center';for(const m of fl){g.globalAlpha=clamp(m.l*2);g.font=`400 ${m.z}px "Bagel Fat One",sans-serif`;g.fillStyle=m.c;const tw=g.measureText(m.s).width/2+12;g.fillText(m.s,clamp(m.x,tw,W-tw),m.y)}g.globalAlpha=1}
+ function spawn(){const r=clamp(W*.05,34,54),bad=Math.random()<.42?BAD[Math.random()*3|0]:null,p=t/LEN;fr.push({r:bad?r*.95:r*1.1,x:r+Math.random()*(W-2*r),y:-r*1.4,v:H*(.38+.42*p+Math.random()*.12),a:Math.random()*6.3,w:(Math.random()-.5)*3,bad,i:Math.random()*4|0});next=t+mix(.62,.33,p)}
+ function finish(){state='done';sec.classList.remove('on');fr=[];fl=[];best=Math.max(best,pts);try{localStorage.chamoeBest=best}catch{}gameText();knock();$('#go').focus({preventScroll:true});draw()}
+ function loop(n){if(state!='run')return;requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;if(!on)return;
+  t+=dt;if(t>=LEN)return finish();if(t>=next&&t<LEN-1)spawn();
+  tx=clamp(tx+key*W*1.1*dt,bw()/2,W-bw()/2);bx=mix(bx,tx,1-Math.pow(.0001,dt));shake=Math.max(0,shake-dt*2);
+  const w=bw(),y=H-w*.5-22;
+  fr=fr.filter(f=>{const py=f.y;f.y+=f.v*dt;f.a+=f.w*dt;if(py<y&&f.y>=y&&Math.abs(f.x-bx)<w*.56){
+    if(f.bad){pts=Math.max(0,pts-1);shake=.6;bad();fl.push({s:lang=='ko'?f.bad.k:f.bad.e,x:bx,y:y-24,l:1.1,z:32,c:'#fff'})}else{pts++;pop();fl.push({s:lang=='ko'?'참외!':'Chamoe!',x:bx,y:y-24,l:.7,z:30,c:'#ffe27a'})}return false}return f.y<H+f.r*2});
+  fl=fl.filter(m=>(m.l-=dt,m.y-=70*dt,m.l>0));
+  $('#pts').textContent=pts;$('#sec').textContent=Math.ceil(LEN-t);draw()}
+ $('#go').onclick=()=>{state='run';pts=0;t=0;next=.2;fr=[];fl=[];key=0;$('#pts').textContent=0;sec.classList.add('on');sec.scrollIntoView({block:'center'});c.focus({preventScroll:true});pop();last=performance.now();requestAnimationFrame(loop)};
+ const mv=e=>{tx=clamp(e.clientX-c.getBoundingClientRect().left,bw()/2,W-bw()/2)};c.addEventListener('pointermove',mv);c.addEventListener('pointerdown',mv);
+ c.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){key=k;e.preventDefault()}});c.addEventListener('keyup',()=>key=0);c.addEventListener('blur',()=>key=0);
+ addEventListener('sprites',draw);new ResizeObserver(size).observe(c);new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&state!='run')draw()},{threshold:.2}).observe(sec);
+}
+
+let l0;try{l0=localStorage.chamoeLang}catch{}
+setLang(l0||(/^ko/i.test(navigator.language)?'ko':'en'));
+document.fonts?.ready.then(()=>growVine(true));
+}
+</script>
+</body>
+</html>
