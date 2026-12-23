@@ -190,6 +190,21 @@ footer a{color:var(--gold)}footer ul{margin:0 0 14px;display:flex;flex-wrap:wrap
   .eat ol{grid-template-columns:1fr 1fr;gap:28px 16px}.eat h3{font-size:23px}
   .play .box{top:20%}.play .hud{padding-top:24px}
   .end{padding-bottom:300px}.end h2{font-size:min(29vw,24vh);width:min-content;margin-inline:auto}
+
+  /* 장면마다 한 화면을 채운다. 스크롤을 끌어당기는 snap은 쓰지 않는다 */
+  .kin,.same,.name,.eat,.sj{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .same,.name,.eat{padding-block:48px}
+  .kin{padding-top:48px}.kin .wrap p{margin-top:12px}
+  .rows{flex:1 0 440px;height:auto;margin-top:24px}
+  .same li{font-size:11vw}
+  html[data-l=en] .same li{font-size:7.2vw}
+  .vine{padding-block:64px 0}.sj{margin-top:0;padding-block:48px}
+}
+/* 키가 작은 휴대폰: 간격을 줄여 한 화면에 담는다 */
+@media(max-width:800px) and (max-height:740px){
+  .kin{padding-top:28px}.kin h2,.eat h2{font-size:30px}.rows{margin-top:18px}
+  .name,.eat{padding-block:24px}.name .two b{margin-top:18px}.voice{margin-top:24px}
+  .eat ol{margin-top:18px;row-gap:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
@@ -391,7 +406,7 @@ const knock=()=>{snd(210,85,.16,'sine',.3);snd(520,190,.05,'triangle',.08)},pop=
 
 /* ───────── 제 이름으로 부르는 것들 ───────── */
 const sl=$$('#same li');
-function strip(){if(calm)return;sl.forEach((l,i)=>{const b=l.parentNode.getBoundingClientRect(),y=b.top+(i+.5)*b.height/sl.length,q=ease((innerHeight*1.02-y)/(innerHeight*.42));l.style.transform=`translateX(${(1-q)*(i%2?-38:38)}vw)`;l.style.opacity=.08+.92*q})}
+function strip(){if(calm)return;const small=innerWidth<=800;sl.forEach((l,i)=>{const b=l.parentNode.getBoundingClientRect(),y=b.top+(i+.5)*b.height/sl.length,q=ease((innerHeight*1.02-y)/(innerHeight*(small?.24:.42)));l.style.transform=small?`translateY(${(1-q)*28}px)`:`translateX(${(1-q)*(i%2?-38:38)}vw)`;l.style.opacity=.08+.92*q})}
 addEventListener('scroll',strip,{passive:true});addEventListener('resize',strip);strip();
 
 /* ───────── 이름표 떼기 ───────── */
@@ -655,7 +670,7 @@ let gameText=()=>{};
     if(f.bad){pts=Math.max(0,pts-1);shake=.6;bad();fl.push({s:lang=='ko'?f.bad.k:f.bad.e,x:bx,y:y-24,l:1.1,z:32,c:'#fff'})}else{pts++;pop();fl.push({s:lang=='ko'?'참외!':'Chamoe!',x:bx,y:y-24,l:.7,z:30,c:'#ffe27a'})}return false}return f.y<H+f.r*2});
   fl=fl.filter(m=>(m.l-=dt,m.y-=70*dt,m.l>0));
   $('#pts').textContent=pts;$('#sec').textContent=Math.ceil(LEN-t);draw()}
- $('#go').onclick=()=>{state='run';pts=0;t=0;next=.2;fr=[];fl=[];key=0;$('#pts').textContent=0;sec.classList.add('on');sec.scrollIntoView({block:'center'});c.focus({preventScroll:true});pop();last=performance.now();requestAnimationFrame(loop)};
+ $('#go').onclick=()=>{state='run';pts=0;t=0;next=.2;fr=[];fl=[];key=0;$('#pts').textContent=0;sec.classList.add('on');sec.scrollIntoView({block:innerWidth<=800?'start':'center'});c.focus({preventScroll:true});pop();last=performance.now();requestAnimationFrame(loop)};
  const mv=e=>{tx=clamp(e.clientX-c.getBoundingClientRect().left,bw()/2,W-bw()/2)};c.addEventListener('pointermove',mv);c.addEventListener('pointerdown',mv);
  c.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){key=k;e.preventDefault()}});c.addEventListener('keyup',()=>key=0);c.addEventListener('blur',()=>key=0);
  addEventListener('sprites',draw);new ResizeObserver(size).observe(c);new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&state!='run')draw()},{threshold:.2}).observe(sec);
